@@ -136,6 +136,11 @@ button { font: inherit; cursor: pointer; }
 .pname { margin-top: 4px; }
 .phow { font-family: "Archivo Narrow", sans-serif; font-size: 14px; color: #55584F; margin-top: 3px; }
 .phow b { color: #1B1C1A; }
+.pfree { font-family: "Archivo Narrow", sans-serif; font-size: 13px; color: #8A6A1E; margin-top: 2px; }
+.chip.free { background: #B8913A; color: #121212; }
+.prow.closed { opacity: 0.5; }
+.prow.closed .pmin { color: #8C8F87; }
+body.dark .pfree { color: #E9C86A; }
 
 /* ---------- footer ---------- */
 .foot { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: space-between; font-family: "Archivo Narrow", sans-serif; font-size: 14px; color: #55584F; }

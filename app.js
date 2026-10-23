@@ -16,12 +16,13 @@ const store = {
 };
 
 // ---------- views: trains, TMPL, groceries ----------
-const VIEWS = ["trains", "tmpl", "grocery"];
+const VIEWS = ["trains", "tmpl", "grocery", "wander"];
 let view = new URLSearchParams(location.search).get("view") || store.get("otd-view", "trains");
 if (!VIEWS.includes(view)) view = "trains";
 const PLACES = {
   tmpl:    { title: "Time to TMPL", times: (rows, now) => tmplTimes(rows, now) },
   grocery: { title: "Groceries",    times: (rows, now) => destTimes(GROCERIES, rows, now, 0) },
+  wander:  { title: "Wander",       times: (rows, now) => destTimes(WANDER, rows, now, 0) },
 };
 
 // ---------- pinning a train, the chime, keeping the screen on ----------
@@ -188,10 +189,10 @@ function howTo(b) {
 }
 function renderPlaces(m) {
   const P = PLACES[view], places = P.times(m.rows, m.now);
-  $("places").innerHTML = `<div class="sign"><span class="arrow">→</span>${P.title} · you could be…</div>` + places.map((c, n) => `<div class="prow${n === 0 && c.best ? " top" : ""}">
+  $("places").innerHTML = `<div class="sign"><span class="arrow">→</span>${P.title} · you could be…</div>` + places.map((c, n) => `<div class="prow${n === 0 && c.best && !c.closed ? " top" : ""}${c.closed ? " closed" : ""}">
       <div class="pmin">${c.best ? c.mins : "–"}<small>min</small></div>
-      <div><div class="pdoing">${c.doing}</div><div class="pname">${tablet(c.name)}</div>
-      <div class="phow">${c.best ? howTo(c.best) : "No live route right now"}</div></div>
+      <div><div class="pdoing">${c.doing}${c.freeNow ? '<span class="chip free">free</span>' : ""}</div><div class="pname">${tablet(c.name)}</div>
+      <div class="phow">${c.closed ? "Closed by the time you'd get there" : c.best ? howTo(c.best) : "No live route right now"}</div>${c.freeNote ? `<div class="pfree">${c.freeNote}</div>` : ""}</div>
     </div>`).join("");
 }
 

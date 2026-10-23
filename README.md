@@ -18,7 +18,7 @@ Paper view, a black-and-white board for e-ink screens or an old tablet on the wa
 - `index.html`, `style.css`: the page
 - `app.js`: picks the train, draws the page, handles taps (pin, chime, keep-awake, moon, gold number)
 - `data.js`: MTA trains and alerts, Open-Meteo weather and air quality, sunset/moon line
-- `places.js`: TMPL clubs and grocery stores, with measured walks
+- `places.js`: door-to-door times for the TMPL, Groceries and Wander tabs (parks, waterfronts, free museums), with opening hours and free windows
 - `mosaic.js`: the tile band, station-tablet sign, mosaic train lines
 - `fx.js`: the living background (sky, weather, Grand Central ceiling at night, the little L and M, visitors)
 - `pretend.js`: tap SIFRKALON to preview any weather, time, moon or visitor
