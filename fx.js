@@ -482,22 +482,23 @@ const Fx = (() => {
     const ctxInfo = { ...sp, night, phase, kind: wx.kind, clear: !["cloudy", "rain", "storm", "snow", "fog"].includes(wx.kind), cold: !!wx.cold, md: md(nyDate()) };
     if (!reduce) schedule(ctxInfo, t);
     if (night && (wx.feels ?? 0) >= 65 && ctxInfo.clear) drawFireflies(t);
+    // cold: frost creeping up from the bottom corners. hot: warm haze rising from below.
+    // Both sit under the track and trains, and stay off the top edge so it stays crisp.
+    if (wx.cold) [[0, h], [w, h]].forEach(([x, y]) => {
+      const g = ctx.createRadialGradient(x, y, 0, x, y, Math.max(w, h) * 0.38);
+      g.addColorStop(0, "rgba(205,228,255,0.45)"); g.addColorStop(1, "rgba(205,228,255,0)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    });
+    if (wx.hot) {
+      const g = ctx.createLinearGradient(0, h, 0, h * 0.4);
+      g.addColorStop(0, `rgba(255,120,50,${0.16 + Math.sin(t * 0.7) * 0.04})`); g.addColorStop(1, "rgba(255,170,80,0)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    }
+
     drawTrack(night);
     drawSeasonDecor(ctxInfo, t, night);
     drawTrains(t, night);
     drawSprites(t, night);
-
-    // cold: frost creeping in from the corners. hot: warm haze.
-    if (wx.cold) [[0, 0], [w, 0], [0, h], [w, h]].forEach(([x, y]) => {
-      const g = ctx.createRadialGradient(x, y, 0, x, y, Math.max(w, h) * 0.45);
-      g.addColorStop(0, "rgba(205,228,255,0.55)"); g.addColorStop(1, "rgba(205,228,255,0)");
-      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-    });
-    if (wx.hot) {
-      const g = ctx.createLinearGradient(0, h, 0, 0);
-      g.addColorStop(0, `rgba(255,120,50,${0.16 + Math.sin(t * 0.7) * 0.04})`); g.addColorStop(1, "rgba(255,170,80,0.04)");
-      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-    }
   }
 
   return {
