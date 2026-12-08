@@ -18,64 +18,68 @@ const jewel = (w, j, seed, extra = "") =>
   `<i class="jw" style="width:${w}px;${extra}--a:${j.a};--b:${j.b};--h:${j.h};--t:${(3 + rnd(seed) * 2.5).toFixed(1)}s;--d:${(rnd(seed * 3 + 1) * -6).toFixed(2)}s"></i>`;
 
 // Top band: three courses. Brick; an ochre/sage checker with the odd gold or teal jewel; navy.
-// The header: a faience cornice like the ones along the 1904 station ceilings. A row of cream eggs
-// with brass darts between them, a bead-and-reel molding below, and a glint that runs along the brass.
-const svgURL = svg => `url('data:image/svg+xml,${encodeURIComponent(svg)}')`;
-const EGGS = svgURL(`<svg xmlns="http://www.w3.org/2000/svg" width="22" height="16"><rect width="22" height="16" fill="#4A7556"/>
-  <ellipse cx="11" cy="7.4" rx="6.6" ry="6.4" fill="#2F5440"/><ellipse cx="11" cy="7" rx="5.2" ry="5.3" fill="#F3EAD6"/>
-  <ellipse cx="9.4" cy="5.2" rx="2" ry="1.6" fill="#FFFFFF" opacity="0.55"/>
-  <path d="M0 1 L1.6 6 L0 14 Z M22 1 L20.4 6 L22 14 Z" fill="#C9A24A"/></svg>`);
-const BEADS = svgURL(`<svg xmlns="http://www.w3.org/2000/svg" width="11" height="6"><rect width="11" height="6" fill="#4A7556"/>
-  <ellipse cx="3.6" cy="3" rx="2.6" ry="2.2" fill="#C9A24A"/><ellipse cx="3" cy="2.2" rx="0.9" ry="0.7" fill="#FFF3C4"/>
-  <rect x="7.8" y="2" width="1.8" height="2" rx="0.6" fill="#C9A24A"/></svg>`);
+// The header band: three courses of tile, brick over ochre-and-sage over navy, with the odd gold or teal
+// jewel in the middle course catching the light.
 function buildBand(el) {
-  el.innerHTML = `<div class="cornice"><i class="fillet"></i><i class="eggs" style="background-image:${EGGS}"></i><i class="beads" style="background-image:${BEADS}"></i></div>`;
+  let html = "";
+  for (let col = 0; col < 260; col++) for (let row = 0; row < 3; row++) {
+    const i = col * 3 + row;
+    if (row === 1) {
+      const j = rnd(i * 5 + 3);
+      html += j < 0.06 ? jewel(9, GOLD, i, "height:9px;")
+            : j < 0.10 ? jewel(9, TEAL, i, "height:9px;")
+            : `<i style="background:${tone(col % 2 ? TILE.ochre : TILE.sage, i)}"></i>`;
+    } else html += `<i style="background:${tone(row === 0 ? TILE.brick : TILE.navy, i)}"></i>`;
+  }
+  el.innerHTML = html;
 }
 
-// The countdown box as a glazed faience tablet: a matte green frame (Grueby's famous glaze), a brass fillet,
-// terracotta corner blocks with little cream flowers, and a cream field laid in 3x6 tile.
-// At night the field stays lit, warm, like a station under brass chandeliers.
+// The countdown box: a station name tablet. Three courses of mosaic tile around the edge (brick, ochre and sage,
+// navy) with gold-hearted rosettes in the corners, a brass fillet, and a cream glazed field laid in 3x6 tile.
+// At night the field stays lit and warm, like a station under brass chandeliers.
 function paintPlaque(cv, dark) {
   if (!cv || !cv.parentElement.offsetWidth) return;
   const W = cv.parentElement.offsetWidth, H = cv.parentElement.offsetHeight, dpr = Math.min(3, devicePixelRatio || 1);
   cv.width = W * dpr; cv.height = H * dpr;
   const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const F = W < 480 ? 11 : 14, K = F + 6;
-  // frame: matte green with a soft glaze pooling toward the bottom
-  let g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#5C8A67"); g.addColorStop(1, "#3E6A4D");
-  c.fillStyle = g; c.fillRect(0, 0, W, H);
-  c.fillStyle = "rgba(255,255,255,0.16)"; c.fillRect(0, 0, W, 1.5);                 // top lip catches light
-  c.fillStyle = "rgba(0,0,0,0.18)"; c.fillRect(0, H - 1.5, W, 1.5);
-  // brass fillet
-  c.fillStyle = "#C9A24A"; c.fillRect(F - 2.5, F - 2.5, W - 2 * F + 5, H - 2 * F + 5);
-  c.fillStyle = "#8E6B1E"; c.fillRect(F - 0.8, F - 0.8, W - 2 * F + 1.6, H - 2 * F + 1.6);
-  // the field
-  g = c.createLinearGradient(0, F, 0, H - F);
+  const T = W < 480 ? 7.5 : 9, G = 1.5, S = T + G;
+  const cols = Math.floor((W - G) / S), rows = Math.floor((H - G) / S);
+  const ox = (W - cols * S - G) / 2 + G, oy = (H - rows * S - G) / 2 + G;
+  c.fillStyle = dark ? "#1A1712" : TILE.grout; c.fillRect(0, 0, W, H);
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    const ring = Math.min(x, y, cols - 1 - x, rows - 1 - y);
+    if (ring > 2) continue;
+    const corner = (x < 3 || x > cols - 4) && (y < 3 || y > rows - 4);
+    let col;
+    if (corner) {
+      const cx = x < 3 ? 1 : cols - 2, cy = y < 3 ? 1 : rows - 2;
+      col = x === cx && y === cy ? "#D9B24A" : (Math.abs(x - cx) + Math.abs(y - cy) === 1 ? TILE.brick : TILE.navy);
+    } else col = ring === 0 ? TILE.brick : ring === 1 ? ((x + y) % 2 ? TILE.ochre : TILE.sage) : TILE.navy;
+    c.fillStyle = tone(col, y * 997 + x, 0.12);
+    c.fillRect(ox + x * S, oy + y * S, T, T);
+    // a tiny gleam on the top edge of each tessera
+    c.fillStyle = "rgba(255,255,255,0.14)"; c.fillRect(ox + x * S, oy + y * S, T, 1);
+  }
+  // the field inside the three courses
+  const fx = ox + 3 * S - G, fy = oy + 3 * S - G, fw = (cols - 6) * S + G, fh = (rows - 6) * S + G;
+  c.fillStyle = "#C9A24A"; c.fillRect(fx, fy, fw, fh);                                   // brass fillet
+  c.fillStyle = "#8E6B1E"; c.fillRect(fx + 1.5, fy + 1.5, fw - 3, fh - 3);
+  const ix = fx + 2.5, iy = fy + 2.5, iw = fw - 5, ih = fh - 5;
+  let g = c.createLinearGradient(0, iy, 0, iy + ih);
   g.addColorStop(0, dark ? "#F1E5C9" : "#FCF8EE"); g.addColorStop(1, dark ? "#E4D3AE" : "#F2E7D1");
-  c.fillStyle = g; c.fillRect(F, F, W - 2 * F, H - 2 * F);
-  // 3x6 tile in running bond, barely there
-  c.save(); c.beginPath(); c.rect(F, F, W - 2 * F, H - 2 * F); c.clip();
+  c.fillStyle = g; c.fillRect(ix, iy, iw, ih);
+  c.save(); c.beginPath(); c.rect(ix, iy, iw, ih); c.clip();
   c.strokeStyle = dark ? "rgba(140,110,60,0.16)" : "rgba(150,130,95,0.14)"; c.lineWidth = 1; c.beginPath();
   const th = 16, tw = 32;
-  for (let y = F, r = 0; y < H; y += th, r++) {
-    c.moveTo(F, y + 0.5); c.lineTo(W - F, y + 0.5);
-    for (let x = F + (r % 2 ? tw / 2 : 0); x < W; x += tw) { c.moveTo(x + 0.5, y); c.lineTo(x + 0.5, y + th); }
+  for (let y = iy, r = 0; y < iy + ih; y += th, r++) {
+    c.moveTo(ix, y + 0.5); c.lineTo(ix + iw, y + 0.5);
+    for (let x = ix + (r % 2 ? tw / 2 : 0); x < ix + iw; x += tw) { c.moveTo(x + 0.5, y); c.lineTo(x + 0.5, y + th); }
   }
   c.stroke();
-  // a little gloss in the upper left, like light on glaze
-  g = c.createRadialGradient(W * 0.2, F, 0, W * 0.2, F, W * 0.55);
+  g = c.createRadialGradient(W * 0.2, iy, 0, W * 0.2, iy, W * 0.55);
   g.addColorStop(0, "rgba(255,255,255,0.55)"); g.addColorStop(1, "rgba(255,255,255,0)");
-  c.fillStyle = g; c.fillRect(F, F, W - 2 * F, H - 2 * F);
+  c.fillStyle = g; c.fillRect(ix, iy, iw, ih);
   c.restore();
-  // corner blocks: terracotta with a cream four-petal flower and a brass heart
-  for (const [x, y] of [[0, 0], [W - K, 0], [0, H - K], [W - K, H - K]]) {
-    c.fillStyle = "#A9533A"; c.fillRect(x, y, K, K);
-    c.fillStyle = "rgba(255,255,255,0.18)"; c.fillRect(x, y, K, 1.2);
-    const cx = x + K / 2, cy = y + K / 2, p = K * 0.27;
-    c.fillStyle = "#F3EAD6";
-    for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) { c.beginPath(); c.ellipse(cx + dx * p * 0.8, cy + dy * p * 0.8, dx ? p * 0.75 : p * 0.5, dy ? p * 0.75 : p * 0.5, 0, 0, 7); c.fill(); }
-    c.fillStyle = "#D9B24A"; c.beginPath(); c.arc(cx, cy, p * 0.45, 0, 7); c.fill();
-  }
 }
 
 // A train line laid in tesserae of its own color, with the odd jewel.

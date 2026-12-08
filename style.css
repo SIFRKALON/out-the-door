@@ -1,7 +1,7 @@
 /* Time To Go!: a personal departure board for Bushwick.
    Palette from the 1904 City Hall station: red brick and terracotta, green and cream glazed tile, cobalt skylight glass,
    brass chandeliers. Three eras of the subway, each with a job:
-   - 1904 Heins & LaFarge / Guastavino tile work is the ornament: the egg-and-dart cornice, the faience countdown tablet,
+   - 1904 Heins & LaFarge / Guastavino tile work is the ornament: the mosaic band, the tiled countdown tablet,
      cream station-name plaques, 3x6 tile in the panels.
    - 1970 Vignelli/Unimark signage is the information: Helvetica, black bands with a thin white stripe, round route bullets.
    - The Vignelli map is the motion: thin lines in route colors, white station dots.
@@ -22,14 +22,9 @@ button { font: inherit; cursor: pointer; }
   padding: max(16px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom)); }
 
 /* ---------- mosaic ---------- */
-.cornice { position: relative; display: grid; overflow: hidden; border-radius: 2px; box-shadow: 0 6px 18px rgba(40,50,40,0.16); }
-.cornice i { display: block; }
-.cornice .fillet { height: 4px; background: linear-gradient(180deg, #F6E3A1, #C9A24A 60%, #8E6B1E); }
-.cornice .eggs { height: 16px; background-size: 22px 16px; }
-.cornice .beads { height: 6px; background-size: 11px 6px; box-shadow: inset 0 -1.5px 0 #2F5440; }
-/* a glint that slides along the brass now and then */
-.cornice::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(100deg, transparent 0 42%, rgba(255,246,210,0.75) 50%, transparent 58% 100%);
-  background-size: 250% 100%; animation: sheen 9s ease-in-out infinite; mix-blend-mode: soft-light; }
+.band { display: grid; grid-auto-flow: column; grid-template-rows: repeat(3, 9px); grid-auto-columns: 9px; gap: 1.5px; padding: 1.5px; background: #CFC5B2; overflow: hidden; border-radius: 2px;
+  box-shadow: 0 6px 18px rgba(40,50,40,0.14); }
+.band i { display: block; width: 9px; height: 9px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.14); }
 @keyframes sheen { 0%, 62% { background-position: 120% 0; } 88%, 100% { background-position: -20% 0; } }
 /* jewel tesserae: glass and smalti that catch the light. --a deep, --b body, --h highlight */
 .jw { background: linear-gradient(120deg, var(--a) 0%, var(--b) 30%, var(--h) 47%, var(--b) 57%, var(--a) 100%); background-size: 320% 100%; animation: glint var(--t, 4s) ease-in-out infinite; animation-delay: var(--d, 0s); }
@@ -72,14 +67,14 @@ button { font: inherit; cursor: pointer; }
   -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); border-radius: 4px; }
 
 /* ---------- the sign: countdown on a station name tablet ---------- */
-.plaque { position: relative; padding: 38px 40px 32px; text-align: center; overflow: hidden; border-radius: 3px;
+.plaque { position: relative; padding: 50px 48px 44px; text-align: center; overflow: hidden; border-radius: 3px;
   box-shadow: 0 14px 34px rgba(46,40,20,0.22), 0 2px 0 rgba(0,0,0,0.08); }
 /* glaze: a slow sheen across the tablet */
 .plaque::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
   background: linear-gradient(115deg, transparent 0 40%, rgba(255,255,255,0.38) 48%, rgba(255,255,255,0) 56% 100%); background-size: 260% 100%; animation: sheen 11s ease-in-out infinite 2s; }
 .plaque > canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
 .plaque > div { position: relative; z-index: 1; }
-@media (max-width: 480px) { .plaque { padding: 30px 26px 25px; } .plaque .sub { font-size: 13px; } }
+@media (max-width: 480px) { .plaque { padding: 42px 36px 38px; } .plaque .sub { font-size: 13px; } }
 .head { font-weight: 700; font-size: clamp(34px, 9vw, 64px); line-height: 1; letter-spacing: -0.03em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .head { color: var(--ink); }
 .head.now { color: var(--terra); }
@@ -248,7 +243,7 @@ body.dark .note, body.dark .notices { border-color: rgba(217, 178, 74, 0.6); col
 body.dark .note.blue { border-color: rgba(140, 170, 230, 0.7); }
 
 @media (prefers-reduced-motion: reduce) {
-  .cornice::after, .plaque::after { animation: none; opacity: 0; }
+  .plaque::after { animation: none; opacity: 0; }
   .jw { animation: none; background-position: 40% 0; }
   .gilt, .head em.flash, .head em.flash .gilt { animation: none; }
   .track .rail, .track .car, .row.go .stn { animation: none; }
