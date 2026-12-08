@@ -1,7 +1,11 @@
 // Data layer (MTA trains + alerts, weather, air quality, sun/moon).
 // Calls render() (defined by the page) whenever fresh data arrives.
 
-const hm = t => { const d = new Date(t * 1000); return `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")}`; };
+// Everything runs on New York time, even when the phone is set to another zone (DC, Bangkok…).
+// nyDate(t) gives a Date whose getHours/getDay/etc. read as the wall clock in New York.
+const NY_TZ = "America/New_York";
+const nyDate = (t = Date.now() / 1000) => new Date(new Date(t * 1000).toLocaleString("en-US", { timeZone: NY_TZ }));
+const hm = t => { const d = nyDate(t); return `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")}`; };
 
 // ---------- settings ----------
 const BUFFER_MIN = 1;                      // extra slack on top of the walk
@@ -9,7 +13,8 @@ const REFRESH_SEC = 30;                    // how often to pull the MTA feeds
 const FEED = "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2F";
 
 // Walk times from home (Google Maps, walking).
-// toward = any Manhattan stop on that line; a train counts only if it reaches it after your station.
+// toward = the first stop in Manhattan on that line; a train counts only if it reaches it after your station,
+// and the time it gets there is "in Manhattan by".
 const OPTIONS = [
   { route: "M", feed: "gtfs-bdfm", stop: "M10", station: "Central Av",          walk: 5,  toward: "M18" },
   { route: "M", feed: "gtfs-bdfm", stop: "M11", station: "Myrtle Av–Broadway", walk: 11, toward: "M18" },
@@ -22,7 +27,7 @@ const OPTIONS = [
 // Where trains end up (last stop of the trip) -> readable name.
 const TERMINALS = {
   L01: "8 Av", L03: "Union Sq", G08: "Forest Hills–71 Av", M23: "Broad St", M22: "Fulton St",
-  M21: "Chambers St", M18: "Delancey St–Essex St", D15: "47–50 Sts", B08: "Lexington Av/63 St",
+  M21: "Chambers St", M18: "Delancey St–Essex St", D15: "47–50 Sts", B08: "Lexington Av/63 St", B10: "57 St",
   Q05: "96 St", D14: "7 Av", G21: "Queens Plaza", M19: "Bowery", M20: "Canal St",
 };
 
@@ -64,33 +69,40 @@ function parseFeed(buf) {
 }
 
 // ---------- data ----------
-let trains = {};        // option index -> [{t, terminal}]
+let trains = {};        // option index -> [{t, terminal, city, after}]
 let updated = 0, lastError = "";
+const feedTrips = {}, feedAt = {};   // last good copy of each feed, and when it arrived
+const STALE_SEC = 180;               // older than this and a feed's times are shown greyed out
+const feedAge = name => feedAt[name] ? Date.now() / 1000 - feedAt[name] : Infinity;
 
 async function refresh() {
-  const feeds = {};
-  try {
-    for (const name of new Set(OPTIONS.map(o => o.feed))) {
-      const r = await fetch(FEED + name, { cache: "no-store" });
-      if (!r.ok) throw new Error(`${name}: HTTP ${r.status}`);
-      feeds[name] = parseFeed(new Uint8Array(await r.arrayBuffer()));
-    }
-  } catch (e) { lastError = String(e.message || e); render(); return; }
+  // Fetch all feeds at once; if one fails, keep the others (and that feed's last good copy).
+  const names = [...new Set(OPTIONS.map(o => o.feed))];
+  const got = await Promise.allSettled(names.map(async name => {
+    const r = await fetch(FEED + name, { cache: "no-store" });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return parseFeed(new Uint8Array(await r.arrayBuffer()));
+  }));
+  const fetchedAt = Date.now() / 1000, failed = [];
+  got.forEach((g, k) => { if (g.status === "fulfilled") { feedTrips[names[k]] = g.value; feedAt[names[k]] = fetchedAt; } else failed.push(names[k]); });
+  lastError = failed.length === names.length ? "all" : failed.length ? failed.map(n => ({ "gtfs-l": "L", "gtfs-bdfm": "M", "gtfs-jz": "J/Z" }[n] || n)).join(", ") : "";
+  if (failed.length === names.length && !updated) { render(); return; }
 
   const now = Date.now() / 1000, next = {};
   OPTIONS.forEach((o, i) => {
     next[i] = [];
-    for (const trip of feeds[o.feed]) {
+    for (const trip of feedTrips[o.feed] || []) {
       if (trip.route !== o.route) continue;
       const k = trip.stops.findIndex(s => s[0] === o.stop);
       if (k < 0 || !trip.stops[k][1] || trip.stops[k][1] < now - 60) continue;
-      if (!trip.stops.slice(k + 1).some(s => s[0] === o.toward)) continue;   // not Manhattan-bound
+      const city = trip.stops.slice(k + 1).find(s => s[0] === o.toward);
+      if (!city) continue;   // not Manhattan-bound
       const last = trip.stops[trip.stops.length - 1][0];
-      next[i].push({ t: trip.stops[k][1], terminal: TERMINALS[last] || "Manhattan", after: trip.stops.slice(k + 1) });
+      next[i].push({ t: trip.stops[k][1], city: city[1] || 0, terminal: TERMINALS[last] || "Manhattan", after: trip.stops.slice(k + 1), stale: feedAge(o.feed) > STALE_SEC });
     }
     next[i].sort((a, b) => a.t - b.t);
   });
-  trains = next; updated = now; lastError = ""; render();
+  trains = next; if (failed.length < names.length) updated = now; render();
 }
 
 // ---------- weather (Open-Meteo, free, no key) ----------
@@ -193,7 +205,7 @@ const MY_ROUTES = new Set(OPTIONS.map(o => o.route));
 const RELEVANT_STOPS = new Set([
   "L01", "L02", "L03", "L05", "L06", "L08", "L10", "L11", "L12", "L13", "L14", "L15",
   "M10", "M11", "M12", "M13", "M14", "M16", "M18", "M19", "M20", "M21", "M22", "M23",
-  "D21", "D20", "D19", "D18", "D17", "D16", "D15", "F12", "F11",
+  "D21", "D20", "D19", "D18", "D17", "D16", "D15", "B10", "B08",
 ]);
 let alerts = [];
 
@@ -218,7 +230,7 @@ function serviceAlerts(feed, now) {
     const text = (a.header_text?.translation || []).find(t => t.language === "en")?.text;
     if (!text || seen.has(text)) continue;
     seen.add(text);
-    out.push({ routes, html: cleanAlertText(text), when: active ? "Now" : `From ${hm(soon)}${new Date(soon * 1000).getHours() < 12 ? "am" : "pm"}`,
+    out.push({ routes, html: cleanAlertText(text), when: active ? "Now" : `From ${hm(soon)}${nyDate(soon).getHours() < 12 ? "am" : "pm"}`,
                type: a["transit_realtime.mercury_alert"]?.alert_type || "", active });
   }
   return out.sort((x, y) => y.active - x.active).slice(0, 5);

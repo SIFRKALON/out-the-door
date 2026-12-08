@@ -8,8 +8,11 @@ Live at https://sifrkalon.github.io/out-the-door/ (add to Home Screen in Safari)
 Paper view, a black-and-white board for e-ink screens or an old tablet on the wall: https://sifrkalon.github.io/out-the-door/eink/ (add `?flash=0` to skip the refresh flash).
 
 ## What it does
-- Live MTA arrivals for Central Av, Myrtle Av–Broadway, Jefferson St and Morgan Av, minus the real walk and a minute of slack.
-- Tap a train to pin it: the big countdown follows it, it chimes at 2 minutes and at "time to go", and the screen stays on.
+- Live MTA arrivals for Central Av, Myrtle Av–Broadway (M, J and Z on one row), Jefferson St and Morgan Av, minus the real walk and a minute of slack.
+- Ranked by when you'd actually reach Manhattan (the first Manhattan stop), with an "in Manhattan by" time on every row.
+- Runs on New York time wherever the phone is. If one MTA feed fails the others stay up, and times older than 3 minutes are greyed out.
+- Tap a train to pin it: the big countdown follows it, it chimes at 2 minutes and at "Time To Go!", and the screen stays on.
+- Look: 1904 tile work for ornament (mosaic band, cream station-name plaques), 1970 Vignelli/Unimark signage for information (Helvetica, black bands, route bullets), thin map lines for the trains.
 - Weather and air-quality heads-ups only when you need to do something; a late-night note when the M isn't running into Manhattan.
 - Service notices for your lines, tucked away.
 - TMPL and Groceries tabs: how soon you could actually be there, using live arrivals at the exit station.

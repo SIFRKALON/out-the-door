@@ -1,9 +1,13 @@
 :root { --paper: #e9e7df; --ink: #141414; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink); }
-body { font-family: Georgia, "Times New Roman", serif; -webkit-font-smoothing: antialiased; }
+body { font-family: "Helvetica Neue", Helvetica, "TeX Gyre Heros", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+/* Vignelli on paper: black band with a thin white stripe across the top, like a station sign */
+.top { background: var(--ink); color: var(--paper); margin: 0 calc(-1 * max(4vmin, env(safe-area-inset-right))); padding: 1.2vmin max(4vmin, env(safe-area-inset-right)) 1vmin;
+  border-top: 0.6vmin solid var(--ink); box-shadow: inset 0 0.5vmin 0 var(--paper); font-weight: 700; }
+.title { letter-spacing: -0.01em; }
 
-.panel {
+.panel { overflow: hidden;
   height: 100vh; height: 100dvh; display: flex; flex-direction: column;
   padding: max(3vmin, env(safe-area-inset-top)) max(4vmin, env(safe-area-inset-right)) max(3vmin, env(safe-area-inset-bottom)) max(4vmin, env(safe-area-inset-left));
   font-size: 3.4vmin;
@@ -18,18 +22,22 @@ body { font-family: Georgia, "Times New Roman", serif; -webkit-font-smoothing: a
 
 .hero { flex: 1; display: flex; flex-direction: column; justify-content: center; min-height: 0; }
 .line { font-size: 1em; }
-.big { font-size: 15vmin; line-height: 1.05; letter-spacing: -0.04em; }
+.big { font-size: 15vmin; line-height: 1.05; letter-spacing: -0.04em; font-weight: 700; }
+.line .bullet { font-size: 0.8em; vertical-align: 0.1em; margin-right: 0.2em; }
 
-.row { display: flex; align-items: baseline; justify-content: space-between; gap: 2vmin;
-       border-top: 0.4vmin solid var(--ink); padding: 1vmin 0 0; margin-top: 1vmin; }
-.stn { display: flex; align-items: center; gap: 0.6em; white-space: nowrap; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 2vmin;
+       border-top: 0.4vmin solid var(--ink); padding: 1.6vmin 0 0.6vmin; margin-top: 1vmin; font-size: 1.1em; }
+.city { font-size: 0.72em; }
+.times { font-weight: 700; }
+.stn { display: flex; align-items: center; gap: 0.6em; line-height: 1.15; flex: none; max-width: 62%; }
 .bullets { display: inline-flex; gap: 0.25em; }
 .bullet { display: inline-flex; width: 1.55em; height: 1.55em; border-radius: 50%; border: 0.4vmin solid var(--ink);
           align-items: center; justify-content: center; font-family: Helvetica, Arial, sans-serif; font-weight: 700; font-size: 0.85em; }
-.times { text-align: right; white-space: nowrap; }
+.times { text-align: right; min-width: 0; }
 .dim { opacity: 1; font-style: italic; }
 
 @media (orientation: portrait) {
   .panel { font-size: 4.2vmin; }
+  .row { font-size: 1.25em; }
   .big { font-size: 13.5vmin; }
 }

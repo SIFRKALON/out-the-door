@@ -3,7 +3,7 @@
 
 const $ = id => document.getElementById(id);
 const esc2 = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const clockText = d => `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")}`;
+const cityT = x => x.city || x.t + 15 * 60;   // when it reaches the first Manhattan stop
 
 // One row per station; lines that share a platform (M/J/Z at Myrtle) are merged.
 function stations(now) {
@@ -13,28 +13,30 @@ function stations(now) {
     if (!s.routes.includes(o.route)) s.routes.push(o.route);
     for (const x of trains[i] || []) {
       const leave = x.t - (o.walk + BUFFER_MIN) * 60 - now;
-      if (leave > -30) s.leaves.push({ leave, route: o.route, terminal: x.terminal, station: o.station });
+      if (leave > -30) s.leaves.push({ leave, city: cityT(x), route: o.route, terminal: x.terminal, station: o.station });
     }
     byStation.set(o.station, s);
   });
   const list = [...byStation.values()];
   list.forEach(s => s.leaves.sort((a, b) => a.leave - b.leave));
-  return list;
+  // fastest into Manhattan first, same as the main page
+  const key = s => s.leaves.length ? Math.floor(s.leaves[0].city / 60) * 1e6 - s.leaves[0].leave : Infinity;
+  return list.sort((a, b) => key(a) - key(b));
 }
 
 const mins = s => Math.max(0, Math.floor(s / 60));
 
 function render() {
   const now = Date.now() / 1000;
-  $("clock").textContent = clockText(new Date());
+  $("clock").textContent = hm(now);
 
   const list = stations(now);
-  const best = list.flatMap(s => s.leaves).sort((a, b) => a.leave - b.leave)[0];
+  const best = list[0] && list[0].leaves[0];
 
   if (best) {
     const m = mins(best.leave);
-    $("bestLine").textContent = `Next: ${best.route} from ${best.station} · to ${best.terminal}`;
-    $("big").textContent = m === 0 ? "Leave now" : `Leave in ${m} min`;
+    $("bestLine").innerHTML = `<span class="bullet">${best.route}</span> from ${esc2(best.station)} · in Manhattan by <b>${hm(best.city)}</b>`;
+    $("big").textContent = best.leave < 60 ? "Time To Go!" : `Leave in ${m} min`;
   } else if (lastError) {
     $("bestLine").textContent = "Can't reach the MTA";
     $("big").textContent = "Retrying…";
@@ -44,14 +46,15 @@ function render() {
   }
 
   $("rows").innerHTML = list.map(s => {
-    const next = s.leaves.slice(0, 3).map(x => mins(x.leave));
-    const times = next.length ? `leave ${next.join(", ")} min` : `<span class="dim">no trains</span>`;
+    const next = s.leaves.slice(0, 3).map(x => x.leave < 60 ? "now" : mins(x.leave));
+    const times = next.length ? `leave ${next.join(", ")}${next[next.length - 1] === "now" ? "" : " min"}` : `<span class="dim">no trains</span>`;
+    const city = s.leaves.length ? `<span class="city">Manhattan ${hm(s.leaves[0].city)}</span>` : "";
     const bullets = s.routes.map(r => `<span class="bullet">${r}</span>`).join("");
-    return `<div class="row"><span class="stn"><span class="bullets">${bullets}</span>${esc2(s.name)}</span><span class="times">${times}</span></div>`;
+    return `<div class="row"><span class="stn"><span class="bullets">${bullets}</span><span>${esc2(s.name)}<br>${city}</span></span><span class="times">${times}</span></div>`;
   }).join("");
 
   // One heads-up at most: late-night M, else the first weather/air warning, else active alerts.
-  const h = new Date().getHours();
+  const h = nyDate(now).getHours();
   const noM = updated && !list.some(s => s.routes.includes("M") && s.leaves.some(x => x.route === "M"));
   const wx = [...(warnings || []), ...(airWarnings || [])][0];
   const active = (alerts || []).filter(a => a.active);
@@ -64,7 +67,7 @@ function render() {
 
   $("sky").textContent = skyLine(now) || "To Manhattan";
   const age = now - updated;
-  $("status").textContent = lastError ? "Offline · retrying" : updated ? `Updated ${clockText(new Date(updated * 1000))}${age > 120 ? " (stale)" : ""}` : "";
+  $("status").textContent = lastError === "all" ? "Offline · retrying" : updated ? `Updated ${hm(updated)}${age > 120 || lastError ? " (some times may be old)" : ""}` : "";
 }
 
 // A full black-white refresh, like real e-paper. Turn it off with ?flash=0.

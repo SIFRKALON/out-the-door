@@ -477,9 +477,9 @@ const Fx = (() => {
     }
 
     // the little things
-    const sp = special(now);
+    const sp = special(nyDate());
     pride = sp.season === "pride";
-    const ctxInfo = { ...sp, night, phase, kind: wx.kind, clear: !["cloudy", "rain", "storm", "snow", "fog"].includes(wx.kind), cold: !!wx.cold, md: md(now) };
+    const ctxInfo = { ...sp, night, phase, kind: wx.kind, clear: !["cloudy", "rain", "storm", "snow", "fog"].includes(wx.kind), cold: !!wx.cold, md: md(nyDate()) };
     if (!reduce) schedule(ctxInfo, t);
     if (night && (wx.feels ?? 0) >= 65 && ctxInfo.clear) drawFireflies(t);
     drawTrack(night);
