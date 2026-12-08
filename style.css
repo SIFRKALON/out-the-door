@@ -1,13 +1,12 @@
 /* Time To Go!: a personal departure board for Bushwick.
    Palette from the 1904 City Hall station: red brick and terracotta, green and cream glazed tile, cobalt skylight glass,
    brass chandeliers. Three eras of the subway, each with a job:
-   - 1904 Heins & LaFarge / Guastavino tile work is the ornament: the mosaic band, the tiled countdown tablet,
-     cream station-name plaques, 3x6 tile in the panels.
+   - 1904 Heins & LaFarge mosaic is the ornament: the mosaic station sign up top, the mosaic countdown tablet,
+     tile-lettered station-name signs.
    - 1970 Vignelli/Unimark signage is the information: Helvetica, black bands with a thin white stripe, round route bullets.
    - The Vignelli map is the motion: thin lines in route colors, white station dots.
    Over a live sky; at night the Grand Central ceiling, with brass-trimmed glass. */
 :root { --cream: #F3EAD6; --glaze: #FCF8EE; --green: #4A7556; --green-d: #2F5440; --terra: #A9533A; --cobalt: #26498F; --brass: #C9A24A; --ink: #1E2622;
-  --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M0 .5H32M0 16.5H32M.5 0V16M16.5 16V32' stroke='%23967E5A' stroke-opacity='.13' fill='none'/%3E%3C/svg%3E");
   --sans: "Helvetica Neue", Helvetica, "TeX Gyre Heros", "Inter", Arial, sans-serif; --serif: "Cinzel", Georgia, serif; }
 
 * { box-sizing: border-box; }
@@ -22,17 +21,17 @@ button { font: inherit; cursor: pointer; }
   padding: max(16px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom)); }
 
 /* ---------- mosaic ---------- */
-.band { display: grid; grid-auto-flow: column; grid-template-rows: repeat(3, 9px); grid-auto-columns: 9px; gap: 1.5px; padding: 1.5px; background: #CFC5B2; overflow: hidden; border-radius: 2px;
-  box-shadow: 0 6px 18px rgba(40,50,40,0.14); }
-.band i { display: block; width: 9px; height: 9px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.14); }
+/* the header: a mosaic wall with the home station's name set in tile */
+.band { position: relative; line-height: 0; overflow: hidden; border-radius: 2px; background: #CFC5B2; box-shadow: 0 6px 18px rgba(40,50,40,0.16); display: flex; justify-content: center; }
+.band canvas { display: block; }
+.band::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(100deg, transparent 0 42%, rgba(255,246,210,0.55) 50%, transparent 58% 100%);
+  background-size: 250% 100%; animation: sheen 10s ease-in-out infinite; mix-blend-mode: soft-light; }
 @keyframes sheen { 0%, 62% { background-position: 120% 0; } 88%, 100% { background-position: -20% 0; } }
 /* jewel tesserae: glass and smalti that catch the light. --a deep, --b body, --h highlight */
 .jw { background: linear-gradient(120deg, var(--a) 0%, var(--b) 30%, var(--h) 47%, var(--b) 57%, var(--a) 100%); background-size: 320% 100%; animation: glint var(--t, 4s) ease-in-out infinite; animation-delay: var(--d, 0s); }
 @keyframes glint { 0%, 55% { background-position: 100% 0; } 78%, 100% { background-position: 0% 0; } }
-/* a station-name plaque, like the 1904 ones set into the walls: serif capitals on cream tile,
-   a border in the station's color and a thin second border in its accent */
-.tablet { display: inline-block; padding: 2px 8px 1px; font-family: var(--serif); font-weight: 700; font-size: 10.5px; line-height: 1.45; letter-spacing: 1.8px;
-  color: var(--tc, #2F6B5E); background: #F4ECDA; border: 1.5px solid var(--tc, #2F6B5E); box-shadow: inset 0 0 0 1.5px #F4ECDA, inset 0 0 0 2.5px var(--tb, #C08A2E); white-space: nowrap; }
+/* a station-name sign set in mosaic: tile letters in the station's color on cream tesserae (drawn in mosaic.js) */
+.tablet { display: block; max-width: 100%; height: auto; border-radius: 1px; box-shadow: 0 1px 2px rgba(40,30,10,0.18); }
 /* route bullets, glazed like enamel buttons */
 .bullet, .bsm { position: relative; }
 .bullet::after, .bsm::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
@@ -63,7 +62,7 @@ button { font: inherit; cursor: pointer; }
 .col { display: grid; gap: 16px; }
 
 /* glass: panels frost whatever sky is behind them */
-.glass { background: var(--tile), linear-gradient(180deg, rgba(253,250,243,0.74), rgba(247,241,228,0.66)); background-size: 32px 32px, auto;
+.glass { background: linear-gradient(180deg, rgba(253,250,243,0.72), rgba(247,241,228,0.64));
   -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); border-radius: 4px; }
 
 /* ---------- the sign: countdown on a station name tablet ---------- */
@@ -160,7 +159,7 @@ button { font: inherit; cursor: pointer; }
 .walk { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px 2px 6px; border-radius: 999px; background: #EFE5CF; color: #4B4436; font-family: var(--sans); font-weight: 600; font-size: 13px; white-space: nowrap; }
 .walk svg { width: 13px; height: 13px; }
 .line2 { margin-top: 5px; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; }
-.stnname { display: inline-flex; align-items: center; gap: 4px; }
+.stnname { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
 .stnname .chip { margin-left: 2px; }
 .next { font-family: var(--sans); font-size: 13px; color: #6B6E68; }
 .next .bsm { width: 15px; height: 15px; font-size: 9px; margin: 0 2px 0 4px; }
@@ -220,7 +219,7 @@ body.dark .views button[aria-pressed="true"] { background: linear-gradient(180de
 body.dark .pill[aria-pressed="true"] { background: #F1EEE6; color: #1B1C1A; border-color: #F1EEE6; }
 body.dark .skyline { text-decoration-color: rgba(255,255,255,0.3); }
 /* panels become green glaze glass; the countdown tablet stays lit and warm, glowing like it's under a chandelier */
-body.dark .glass { background: var(--tile), linear-gradient(180deg, rgba(18,44,34,0.55), rgba(12,32,26,0.5)); background-size: 32px 32px, auto; }
+body.dark .glass { background: linear-gradient(180deg, rgba(18,44,34,0.55), rgba(12,32,26,0.5)); }
 body.dark .list { border-color: rgba(201,162,74,0.55); -webkit-backdrop-filter: blur(9px) saturate(1.3); backdrop-filter: blur(9px) saturate(1.3); box-shadow: none; }
 body.dark .plaque { box-shadow: 0 0 46px rgba(255,206,120,0.22), 0 14px 34px rgba(0,0,0,0.4); }
 body.dark .leave, body.dark .pdoing { color: #F4EBD0; }
@@ -243,7 +242,7 @@ body.dark .note, body.dark .notices { border-color: rgba(217, 178, 74, 0.6); col
 body.dark .note.blue { border-color: rgba(140, 170, 230, 0.7); }
 
 @media (prefers-reduced-motion: reduce) {
-  .plaque::after { animation: none; opacity: 0; }
+  .plaque::after, .band::after { animation: none; opacity: 0; }
   .jw { animation: none; background-position: 40% 0; }
   .gilt, .head em.flash, .head em.flash .gilt { animation: none; }
   .track .rail, .track .car, .row.go .stn { animation: none; }
